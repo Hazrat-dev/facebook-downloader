@@ -9,7 +9,7 @@ source.include_exts = py,png,jpg,jpeg,kv,atlas,json
 
 version = 1.0
 
-requirements = python3,kivy,requests,yt-dlp,certifi
+requirements = python3==3.11.5,hostpython3==3.11.5,kivy,requests,yt-dlp,certifi
 
 orientation = portrait
 fullscreen = 0
