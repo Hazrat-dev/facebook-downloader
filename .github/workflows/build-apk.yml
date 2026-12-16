@@ -36,21 +36,24 @@ jobs:
           log-accepted-android-sdk-licenses: false
           packages: "platform-tools platforms;android-35 build-tools;35.0.0"
 
-      - name: Configure Android SDK
+      - name: Configure Android SDK for Buildozer
         run: |
+          SDK="$ANDROID_HOME"
+
+          mkdir -p "$HOME/.buildozer/android/platform/android-sdk/tools/bin"
           mkdir -p "$HOME/.buildozer/android/platform"
-          ln -sfn "$ANDROID_HOME" \
-            "$HOME/.buildozer/android/platform/android-sdk"
 
-          AIDL="$ANDROID_HOME/build-tools/35.0.0/aidl"
+          ln -sfn "$SDK" "$HOME/.buildozer/android/platform/android-sdk"
 
-          if [ ! -x "$AIDL" ]; then
-            echo "AIDL not found at $AIDL"
-            exit 1
-          fi
+          mkdir -p "$SDK/tools/bin"
+          ln -sfn "$SDK/cmdline-tools/latest/bin/sdkmanager" "$SDK/tools/bin/sdkmanager"
 
-          echo "$ANDROID_HOME/build-tools/35.0.0" >> "$GITHUB_PATH"
-          echo "AIDL=$AIDL" >> "$GITHUB_ENV"
+          echo "$SDK/tools/bin" >> "$GITHUB_PATH"
+          echo "$SDK/platform-tools" >> "$GITHUB_PATH"
+          echo "$SDK/build-tools/35.0.0" >> "$GITHUB_PATH"
+
+          test -x "$SDK/tools/bin/sdkmanager"
+          test -x "$SDK/build-tools/35.0.0/aidl"
 
       - name: Setup Rust
         uses: actions-rust-lang/setup-rust-toolchain@v1
