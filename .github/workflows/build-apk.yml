@@ -32,10 +32,25 @@ jobs:
       - name: Setup Android SDK
         uses: android-actions/setup-android@v4
         with:
-          cmdline-tools-version: "15859902"
           accept-android-sdk-licenses: true
           log-accepted-android-sdk-licenses: false
           packages: "platform-tools platforms;android-35 build-tools;35.0.0"
+
+      - name: Configure Android SDK
+        run: |
+          mkdir -p "$HOME/.buildozer/android/platform"
+          ln -sfn "$ANDROID_HOME" \
+            "$HOME/.buildozer/android/platform/android-sdk"
+
+          AIDL="$ANDROID_HOME/build-tools/35.0.0/aidl"
+
+          if [ ! -x "$AIDL" ]; then
+            echo "AIDL not found at $AIDL"
+            exit 1
+          fi
+
+          echo "$ANDROID_HOME/build-tools/35.0.0" >> "$GITHUB_PATH"
+          echo "AIDL=$AIDL" >> "$GITHUB_ENV"
 
       - name: Setup Rust
         uses: actions-rust-lang/setup-rust-toolchain@v1
@@ -59,11 +74,6 @@ jobs:
         run: |
           set -o pipefail
           buildozer -v android debug 2>&1 | tee build.log
-
-      - name: Find APK
-        if: success()
-        run: |
-          find . -type f -name "*.apk" -print
 
       - name: Upload APK
         if: success()
